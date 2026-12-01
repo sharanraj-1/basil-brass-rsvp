@@ -10,3 +10,4 @@ frontend/dist
 frontend/.claude
 **/__pycache__
 .pytest_cache
+.env.local

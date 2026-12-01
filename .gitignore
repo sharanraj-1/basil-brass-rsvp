@@ -12,3 +12,7 @@ frontend/.claude/
 .taste-skill/
 .claude/
 *.zip
+
+.vercel
+.env*
+.env.local
