@@ -101,3 +101,9 @@
 - The sending mailbox can also be a guest: copies of our own emails (same Message-ID) are ignored; its real replies are read.
 - Live test EV-LIVE1 started: invitation SENT through Gmail to the owner.
 - Tests: 112 passed.
+
+## 2026-12-01 — Gemini reply reader; live email test passed
+- `LLM_PROVIDER=gemini`: Google Gemini via plain HTTPS with a JSON response schema, same validation guards and rules fallback as Claude. House rules (opt-out-only replies, self-corrections, family members mentioned without attendance, warm idioms) written into the instructions.
+- Evaluation (31 replies): gemini-3.8-flash 28/31 at ~20 s each; gemini-3.5-flash-lite 27/31 before the house rules, 31/31 after, ~1.3 s each. Default model: gemini-3.5-flash-lite. Live site reports `llm:gemini-3.5-flash-lite`.
+- Live email test EV-LIVE1 (real Gmail, owner as VIP guest and host, no reply): invitation, reminder 1, reminder 2, ESCALATION [G001], Final headcount, all SENT in that order.
+- Tests: 113 passed.
