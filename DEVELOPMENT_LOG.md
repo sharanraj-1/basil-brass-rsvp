@@ -92,3 +92,12 @@
 - The sender address is the connected account; mail from it is ignored as our own. Token problems are retried, never dropped.
 - Tests: `tests/test_oauth.py` (forged state rejected, token stored, refresh, XOAUTH2 used instead of a password, retry without an account, disconnect revokes). Full suite 109 passed. Test setup ignores local OAuth settings.
 - Local backend/.env switched to live + OAuth with the allowlist locked to the owner's address; waiting for a Google Cloud OAuth client (Web application, redirect http://localhost:8040/api/oauth/google/callback).
+
+## 2026-12-01 — Deployed (Vercel + Neon + Gmail OAuth)
+- Private repo sharanraj-1/basil-brass-rsvp; Vercel project basil-brass-rsvp at https://basil-brass-rsvp-mocha.vercel.app; Neon Postgres via the Vercel marketplace.
+- Serverless background work: `/api/tick` (throttled; CRON_SECRET or app auth). Ticked by the open app every 20 s, a GitHub Action every 30 min, and a daily Vercel cron. OAuth `state` is now HMAC-signed (works across serverless instances).
+- Google OAuth client created in the owner's Cloud project; Gmail connected (sending from the owner's address, recipients locked by LIVE_RECIPIENT_ALLOWLIST).
+- Incident: the first inbox reader took every unread email (and the first filter accepted any "[tag]" subject), so ~275 personal emails were stored and marked read during the first minutes after connecting. With the owner's approval all were marked unread again and every stored copy and audit line deleted. Fix: headers are checked first and only mail tagged with an existing event code (or a bounce) is ever downloaded; with no events the mailbox is not opened. Tests cover both.
+- The sending mailbox can also be a guest: copies of our own emails (same Message-ID) are ignored; its real replies are read.
+- Live test EV-LIVE1 started: invitation SENT through Gmail to the owner.
+- Tests: 112 passed.
