@@ -73,7 +73,7 @@ function Sidebar({ health, events, onNavigate, onTour }: { health: Health | null
       {health && (
         <div data-tour="status" className="rounded-xl bg-raise/70 border border-line p-3 text-[12.5px] space-y-1.5">
           <p className="flex items-center gap-2"><span className={`size-2 rounded-full ${live ? 'bg-ok' : 'bg-warn'}`} />{live ? (health.live_email_ready ? 'Live email: real emails are sent' : 'Live email not set up') : 'Test mode: emails are recorded, not sent'}</p>
-          <p className="flex items-center gap-2"><Icon name="spark" size={14} className={ai ? 'text-info' : 'text-soft'} />{ai ? 'Replies read by Claude AI' : 'Replies read by smart rules'}</p>
+          <p className="flex items-center gap-2"><Icon name="spark" size={14} className={ai ? 'text-info' : 'text-soft'} />{ai ? `Replies read by ${health.interpreter.includes('gemini') ? 'Gemini' : 'Claude'} AI` : 'Replies read by smart rules'}</p>
           <p className="flex items-center gap-2"><span className={`size-2 rounded-full ${health.worker.alive ? 'bg-ok live-dot' : 'bg-bad'}`} />{health.worker.alive ? 'Reminders and deadlines running' : 'Scheduler stopped'}</p>
         </div>
       )}

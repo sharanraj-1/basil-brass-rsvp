@@ -72,8 +72,12 @@ class Settings:
     live_recipient_allowlist: list[str] = field(default_factory=lambda: _csv("LIVE_RECIPIENT_ALLOWLIST"))
 
     # --- AI interpreter -----------------------------------------------------
+    # Which AI reads replies: "anthropic" (Claude) or "gemini" (Google). Default: whichever key is set.
+    llm_provider: str = field(default_factory=lambda: (os.getenv("LLM_PROVIDER") or ("gemini" if os.getenv("GEMINI_API_KEY") and not os.getenv("ANTHROPIC_API_KEY") else "anthropic")).strip().lower())
     anthropic_api_key: str = field(default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", ""))
     llm_model: str = field(default_factory=lambda: os.getenv("LLM_MODEL", "claude-opus-5-5"))
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))
     llm_effort: str = field(default_factory=lambda: os.getenv("LLM_EFFORT", "low"))
     llm_enabled: bool = field(default_factory=lambda: _bool("LLM_ENABLED", True))
     confidence_threshold: float = field(default_factory=lambda: _float("CONFIDENCE_THRESHOLD", 0.7))
@@ -103,7 +107,12 @@ class Settings:
 
     @property
     def llm_available(self) -> bool:
-        return self.llm_enabled and bool(self.anthropic_api_key)
+        key = self.gemini_api_key if self.llm_provider == "gemini" else self.anthropic_api_key
+        return self.llm_enabled and bool(key)
+
+    @property
+    def active_model(self) -> str:
+        return self.gemini_model if self.llm_provider == "gemini" else self.llm_model
 
     def live_email_problems(self) -> list[str]:
         """What is missing before live email can run. Empty list = ready."""

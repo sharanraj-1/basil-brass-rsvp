@@ -202,7 +202,7 @@ def health(s: Session = Depends(db)):
         "email_mode": settings.email_mode,
         "live_email_ready": settings.live_email and not _live_missing(),
         "live_email_missing": _live_missing(),
-        "interpreter": f"llm:{settings.llm_model}" if settings.llm_available else "rules (no ANTHROPIC_API_KEY)",
+        "interpreter": f"llm:{settings.active_model}" if settings.llm_available else "rules (no AI key)",
         "email_auth": settings.email_auth,
         "oauth_configured": oauth.configured(),
         "email_account": oauth.account() if settings.email_auth == "oauth" else (settings.email_from_address or None),

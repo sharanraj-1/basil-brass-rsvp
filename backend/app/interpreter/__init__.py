@@ -84,7 +84,7 @@ def interpret(reply_text: str, *, guest_name: str = "", event_name: str = "", pr
     try:
         if settings.llm_available:
             raw = interpret_llm(text, guest_name=guest_name, event_name=event_name, previous_state=previous_state)
-            label = f"llm:{settings.llm_model}"
+            label = f"llm:{settings.active_model}"
         else:
             raw = interpret_rules(text)
     except LLMUnavailable as exc:
