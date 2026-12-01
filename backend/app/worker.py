@@ -29,6 +29,16 @@ def poll_inbox(now) -> int:
         codes = {c.upper() for c in s.scalars(select(Event.event_code)).all()}
     if not codes:
         return 0  # no events: nothing in the mailbox can be ours, so don't open it at all
+    # At most one mailbox check a minute, across all server instances: keeps well inside Gmail's limits.
+    from datetime import timedelta
+
+    with SessionLocal() as s:
+        mark = s.scalar(select(WorkerHeartbeat).where(WorkerHeartbeat.name == "inbox")) or WorkerHeartbeat(name="inbox", ticks=0)
+        if mark.id and now - mark.last_beat_at < timedelta(seconds=60):
+            return 0
+        mark.last_beat_at, mark.ticks = now, (mark.ticks or 0) + 1
+        s.add(mark)
+        s.commit()
     mails = providers.fetch_unseen(codes)
     stored = []
     for m in mails:

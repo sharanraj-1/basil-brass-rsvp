@@ -113,6 +113,7 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
         b"3": (b"Subject: Undeliverable\r\nFrom: mailer-daemon@googlemail.com\r\n\r\n", b"Subject: Undeliverable\r\nFrom: mailer-daemon@googlemail.com\r\nMessage-ID: <b@x>\r\n\r\nbounce"),
     }
     full_fetches = []
+    searches = []
 
     class FakeIMAP:
         def __init__(self, *a): pass
@@ -122,7 +123,8 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
         def select(self, *a): pass
         def uid(self, cmd, *args):
             if cmd == "search":
-                return "OK", [b"1 2 3 4"]
+                searches.append(args)
+                return "OK", [b"1 2 3 4"]  # a loose server match: the header check must still filter
             uid, what = args
             if "HEADER.FIELDS" in what:
                 return "OK", [(b"", msgs[uid][0])]
@@ -132,4 +134,5 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
     with patch("app.email.providers.imaplib.IMAP4_SSL", FakeIMAP):
         got = providers.fetch_unseen({"EV-01"})
     assert [m.message_id for m in got] == ["<g@x>", "<b@x>"]
+    assert all(a[1] == "UNSEEN" for a in searches) and ("SUBJECT", '"EV-01"') == searches[0][2:]  # server-side search, never a full scan
     assert b"1" not in full_fetches and b"4" not in full_fetches  # personal mail, even "[GitHub]"-tagged, never downloaded

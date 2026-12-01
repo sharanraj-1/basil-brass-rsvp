@@ -169,10 +169,14 @@ def fetch_unseen(event_codes: set[str]) -> list[IncomingMail]:
     with imaplib.IMAP4_SSL(_hosts()[1], settings.imap_port) as imap:
         _imap_login(imap)
         imap.select(settings.imap_folder)
-        typ, data = imap.uid("search", None, "UNSEEN")
-        if typ != "OK":
-            return out
-        for uid in (data[0] or b"").split()[-200:]:
+        # Let the mail server find candidates (one search per event code, plus bounces) instead of walking every
+        # unread message: a busy personal inbox would otherwise hit the provider's rate limits.
+        found: set[bytes] = set()
+        for crit in [("SUBJECT", f'"{c}"') for c in sorted(event_codes)] + [("FROM", '"mailer-daemon"'), ("FROM", '"postmaster"')]:
+            typ, data = imap.uid("search", None, "UNSEEN", *crit)
+            if typ == "OK":
+                found.update((data[0] or b"").split())
+        for uid in sorted(found, key=int)[-200:]:
             # Look at headers first. Only event mail and bounces are read; everything else in the mailbox
             # (e.g. the owner's personal email) is never downloaded, stored, or marked as read.
             typ, head = imap.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT FROM)])")
