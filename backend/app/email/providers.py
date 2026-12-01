@@ -10,6 +10,7 @@ from __future__ import annotations
 import email
 import imaplib
 import logging
+import re
 import smtplib
 import ssl
 from dataclasses import dataclass
@@ -151,6 +152,15 @@ def _text_body(m: email.message.Message) -> str:
     return payload.decode(m.get_content_charset() or "utf-8", errors="replace")
 
 
+_EVENT_TAG = re.compile(r"\[[A-Za-z0-9][A-Za-z0-9_\-]{0,63}\]")
+_BOUNCE_FROM = re.compile(r"^(?:mailer-daemon|postmaster)@", re.I)
+
+
+def is_event_mail(subject: str, sender: str) -> bool:
+    """Replies keep our "[EV-01] ..." subject; bounces come from the mail system."""
+    return bool(_EVENT_TAG.search(subject or "")) or bool(_BOUNCE_FROM.match(sender or ""))
+
+
 def fetch_unseen() -> list[IncomingMail]:
     """Read unseen messages. Messages are marked seen only after the caller has stored them (see mark_seen)."""
     out: list[IncomingMail] = []
@@ -160,7 +170,15 @@ def fetch_unseen() -> list[IncomingMail]:
         typ, data = imap.uid("search", None, "UNSEEN")
         if typ != "OK":
             return out
-        for uid in (data[0] or b"").split()[:200]:
+        for uid in (data[0] or b"").split()[-200:]:
+            # Look at headers first. Only event mail and bounces are read; everything else in the mailbox
+            # (e.g. the owner's personal email) is never downloaded, stored, or marked as read.
+            typ, head = imap.uid("fetch", uid, "(BODY.PEEK[HEADER.FIELDS (SUBJECT FROM)])")
+            if typ != "OK" or not head or not isinstance(head[0], tuple):
+                continue
+            h = email.message_from_bytes(head[0][1])
+            if not is_event_mail(str(h.get("Subject", "")), parseaddr(h.get("From", ""))[1]):
+                continue
             typ, msg_data = imap.uid("fetch", uid, "(BODY.PEEK[])")
             if typ != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
                 continue
