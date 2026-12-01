@@ -1,0 +1,14 @@
+# Keeps reminders, deadlines and the inbox moving on Vercel when nobody has the app open.
+# (While the app is open it ticks itself every 20 seconds.) Every 30 minutes keeps a private repo
+# inside GitHub's free Actions minutes; use a per-minute external scheduler for tighter timing.
+name: RSVP tick
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.TICK_URL }}"

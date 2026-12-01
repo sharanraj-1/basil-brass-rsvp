@@ -1,0 +1,28 @@
+# Render blueprint: one web service (API + UI + worker) and a managed PostgreSQL database.
+# Secrets (SMTP/IMAP/ANTHROPIC) are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: basil-brass-rsvp
+    runtime: docker
+    plan: starter          # needs an always-on instance: the worker must keep running for reminders/deadlines
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: basil-brass-db, property: connectionString }
+      - key: EMAIL_MODE
+        value: mock
+      - key: RUN_WORKER_IN_API
+        value: "true"
+      - { key: EMAIL_LIVE_ACKNOWLEDGED, sync: false }
+      - { key: EMAIL_FROM_ADDRESS, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_USERNAME, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: IMAP_HOST, sync: false }
+      - { key: IMAP_USERNAME, sync: false }
+      - { key: IMAP_PASSWORD, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }
+      - { key: APP_ACCESS_TOKEN, sync: false }
+databases:
+  - name: basil-brass-db
+    plan: basic-256mb

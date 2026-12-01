@@ -1,0 +1,12 @@
+backend/.venv
+backend/.env
+.env
+backend/*.db
+backend/*.db-*
+frontend/node_modules
+frontend/dist
+.taste-skill
+.claude
+frontend/.claude
+**/__pycache__
+.pytest_cache

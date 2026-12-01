@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Basil &amp; Brass">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d4a3b"/>
+      <stop offset="1" stop-color="#0a1c16"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7dc95"/>
+      <stop offset=".5" stop-color="#c98f35"/>
+      <stop offset="1" stop-color="#f3cf7a"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9af0bd"/>
+      <stop offset="1" stop-color="#22a36a"/>
+    </linearGradient>
+    <linearGradient id="leaf2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fe3a8"/>
+      <stop offset="1" stop-color="#178454"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a8701f"/>
+      <stop offset=".35" stop-color="#f6d98c"/>
+      <stop offset=".6" stop-color="#e2ad4c"/>
+      <stop offset="1" stop-color="#9b6519"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="17" fill="url(#tile)" stroke="url(#edge)" stroke-width="1.6"/>
+  <!-- basil sprig -->
+  <path d="M32 44.5C32 37 32 30.5 32 23" stroke="#c9a25a" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  <path d="M32 9.5c5.6 4.4 6.1 11.6 0 17.6-6.1-6-5.6-13.2 0-17.6z" fill="url(#leaf)"/>
+  <path d="M32 12v13.5" stroke="#0f5a39" stroke-width=".9" stroke-linecap="round" opacity=".55"/>
+  <path d="M31 36c-7-.4-12.6-4.8-14.6-11.4 7.1-.6 12.6 3.6 14.6 11.4z" fill="url(#leaf2)"/>
+  <path d="M30 34.4c-3.8-1.9-7.6-4.6-11.2-8.2" stroke="#0f5a39" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
+  <path d="M33 31.5c7-.4 12.6-4.8 14.6-11.4-7.1-.6-12.6 3.6-14.6 11.4z" fill="url(#leaf2)"/>
+  <path d="M34 29.9c3.8-1.9 7.6-4.6 11.2-8.2" stroke="#0f5a39" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".55"/>
+  <!-- brass platter -->
+  <ellipse cx="32" cy="46.5" rx="19" ry="5.4" fill="url(#brass)"/>
+  <ellipse cx="32" cy="45.6" rx="14" ry="3.1" fill="#8a5a17" opacity=".55"/>
+  <path d="M19.5 44.6c3.5-1.4 7.6-2 12.5-2" stroke="#fff3c4" stroke-width=".9" stroke-linecap="round" fill="none" opacity=".7"/>
+  <!-- sparkle -->
+  <path d="M50 10.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" fill="#f6d98c"/>
+</svg>
