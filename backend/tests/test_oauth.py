@@ -109,6 +109,10 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
     msgs = {
         b"1": (b"Subject: Lunch on Friday?\r\nFrom: friend@realmail.in\r\n\r\n", b"Subject: Lunch on Friday?\r\nFrom: friend@realmail.in\r\nMessage-ID: <p@x>\r\n\r\nprivate"),
         b"2": (b"Subject: Re: [EV-01] Invitation\r\nFrom: guest@realmail.in\r\n\r\n", b"Subject: Re: [EV-01] Invitation\r\nFrom: guest@realmail.in\r\nMessage-ID: <g@x>\r\n\r\nYes!"),
+        b"4": (b"Subject: [GitHub] New sign-in
+From: noreply@github.com
+
+", b"x"),
         b"3": (b"Subject: Undeliverable\r\nFrom: mailer-daemon@googlemail.com\r\n\r\n", b"Subject: Undeliverable\r\nFrom: mailer-daemon@googlemail.com\r\nMessage-ID: <b@x>\r\n\r\nbounce"),
     }
     full_fetches = []
@@ -121,7 +125,7 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
         def select(self, *a): pass
         def uid(self, cmd, *args):
             if cmd == "search":
-                return "OK", [b"1 2 3"]
+                return "OK", [b"1 2 3 4"]
             uid, what = args
             if "HEADER.FIELDS" in what:
                 return "OK", [(b"", msgs[uid][0])]
@@ -129,6 +133,6 @@ def test_inbox_reader_only_touches_event_mail(monkeypatch):
             return "OK", [(b"", msgs[uid][1])]
 
     with patch("app.email.providers.imaplib.IMAP4_SSL", FakeIMAP):
-        got = providers.fetch_unseen()
+        got = providers.fetch_unseen({"EV-01"})
     assert [m.message_id for m in got] == ["<g@x>", "<b@x>"]
-    assert b"1" not in full_fetches  # the personal email was never downloaded
+    assert b"1" not in full_fetches and b"4" not in full_fetches  # personal mail, even "[GitHub]"-tagged, never downloaded

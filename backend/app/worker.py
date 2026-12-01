@@ -23,7 +23,13 @@ log = logging.getLogger("worker")
 def poll_inbox(now) -> int:
     if not settings.live_email or settings.live_email_problems():
         return 0
-    mails = providers.fetch_unseen()
+    from .models import Event
+
+    with SessionLocal() as s:
+        codes = {c.upper() for c in s.scalars(select(Event.event_code)).all()}
+    if not codes:
+        return 0  # no events: nothing in the mailbox can be ours, so don't open it at all
+    mails = providers.fetch_unseen(codes)
     stored = []
     for m in mails:
         with SessionLocal() as s:

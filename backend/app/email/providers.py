@@ -156,12 +156,14 @@ _EVENT_TAG = re.compile(r"\[[A-Za-z0-9][A-Za-z0-9_\-]{0,63}\]")
 _BOUNCE_FROM = re.compile(r"^(?:mailer-daemon|postmaster)@", re.I)
 
 
-def is_event_mail(subject: str, sender: str) -> bool:
-    """Replies keep our "[EV-01] ..." subject; bounces come from the mail system."""
-    return bool(_EVENT_TAG.search(subject or "")) or bool(_BOUNCE_FROM.match(sender or ""))
+def is_event_mail(subject: str, sender: str, event_codes: set[str]) -> bool:
+    """Replies keep our "[EV-01] ..." subject, so the tag must be one of OUR event codes (newsletters use
+    tags like "[GitHub]" too). Bounces come from the mail system."""
+    tags = {t[1:-1].upper() for t in _EVENT_TAG.findall(subject or "")}
+    return bool(tags & event_codes) or bool(_BOUNCE_FROM.match(sender or ""))
 
 
-def fetch_unseen() -> list[IncomingMail]:
+def fetch_unseen(event_codes: set[str]) -> list[IncomingMail]:
     """Read unseen messages. Messages are marked seen only after the caller has stored them (see mark_seen)."""
     out: list[IncomingMail] = []
     with imaplib.IMAP4_SSL(_hosts()[1], settings.imap_port) as imap:
@@ -177,7 +179,7 @@ def fetch_unseen() -> list[IncomingMail]:
             if typ != "OK" or not head or not isinstance(head[0], tuple):
                 continue
             h = email.message_from_bytes(head[0][1])
-            if not is_event_mail(str(h.get("Subject", "")), parseaddr(h.get("From", ""))[1]):
+            if not is_event_mail(str(h.get("Subject", "")), parseaddr(h.get("From", ""))[1], event_codes):
                 continue
             typ, msg_data = imap.uid("fetch", uid, "(BODY.PEEK[])")
             if typ != "OK" or not msg_data or not isinstance(msg_data[0], tuple):
