@@ -1,0 +1,343 @@
+<title>Basil &amp; Brass Component Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a wide system diagram up top, then layer-by-layer inventory you can search. */
+:root {
+  --bg: #f6f2e8; --surface: #fffdf8; --raise: #efe9da; --line: #ddd3bd;
+  --ink: #17261f; --soft: #5d6e65; --accent: #a86f12; --accent-soft: rgba(168,111,18,.12);
+  --basil: #17905a; --basil-soft: rgba(23,144,90,.12); --info: #0f7f8c; --info-soft: rgba(15,127,140,.12);
+  --warn: #c25a14; --warn-soft: rgba(194,90,20,.12); --bad: #c43350;
+  --f-display: "Fraunces", Georgia, serif; --f-body: "Plus Jakarta Sans", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #07120f; --surface: #0e1c18; --raise: #142722; --line: #21392f; --ink: #f1f5ef; --soft: #9cb2a8;
+  --accent: #e8b75a; --accent-soft: rgba(232,183,90,.14); --basil: #4ade9a; --basil-soft: rgba(74,222,154,.13);
+  --info: #67d3e0; --info-soft: rgba(103,211,224,.13); --warn: #fb9a5b; --warn-soft: rgba(251,154,91,.13); --bad: #f47a8c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #07120f; --surface: #0e1c18; --raise: #142722; --line: #21392f; --ink: #f1f5ef; --soft: #9cb2a8;
+  --accent: #e8b75a; --accent-soft: rgba(232,183,90,.14); --basil: #4ade9a; --basil-soft: rgba(74,222,154,.13);
+  --info: #67d3e0; --info-soft: rgba(103,211,224,.13); --warn: #fb9a5b; --warn-soft: rgba(251,154,91,.13); --bad: #f47a8c; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.4rem); line-height: 1.05; }
+h2 { font-size: clamp(1.55rem, 1.3rem + 1vw, 2rem); line-height: 1.15; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+code, .mono { font-family: var(--f-mono); font-size: .84em; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.top { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+.top svg { width: 72px; height: 72px; }
+.lede { margin-top: 10px; color: var(--soft); max-width: 66ch; }
+.facts { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { display: inline-flex; align-items: baseline; gap: 7px; padding: 7px 13px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+.fact b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 15px; }
+
+section { margin-top: 56px; }
+.sechead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; margin-bottom: 18px; }
+.sechead p { color: var(--soft); max-width: 62ch; }
+.kick { display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+
+/* overview diagram */
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.diagram svg { display: block; width: 100%; min-width: 860px; height: auto; }
+.n rect { fill: var(--raise); stroke: var(--line); stroke-width: 1.2; }
+.n.core rect { fill: var(--accent-soft); stroke: var(--accent); }
+.n.ai rect { fill: var(--info-soft); stroke: var(--info); }
+.n.ext rect { fill: var(--surface); stroke: var(--soft); stroke-dasharray: 5 4; }
+.n.data rect { fill: var(--basil-soft); stroke: var(--basil); }
+.n .t { font: 600 15px var(--f-body); fill: var(--ink); }
+.n .s { font: 400 12px var(--f-body); fill: var(--soft); }
+.n .m { font: 400 11px var(--f-mono); fill: var(--soft); }
+.e { stroke: var(--soft); stroke-width: 1.6; fill: none; marker-end: url(#arr); }
+.e.two { marker-start: url(#arrs); }
+.el { font: 500 11.5px var(--f-body); fill: var(--soft); }
+.ll { fill: var(--surface); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 13px; color: var(--soft); }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid; }
+
+/* journey */
+.journey { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; counter-reset: step; }
+.journey li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.journey li::before { content: counter(step); display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.journey b { display: block; }
+.journey span { display: block; font-size: 13.5px; color: var(--soft); margin-top: 2px; }
+.journey code { display: inline-block; margin-top: 6px; color: var(--accent); }
+
+/* states */
+.states { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; display: grid; gap: 14px; }
+.lane { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lane .lbl { width: 150px; font-size: 13px; color: var(--soft); flex: none; }
+.st { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--basil); background: var(--basil-soft); } .st.warn { color: var(--warn); background: var(--warn-soft); }
+.st.mut { color: var(--soft); background: var(--raise); } .st.bad { color: var(--bad); background: var(--warn-soft); } .st.ac { color: var(--accent); background: var(--accent-soft); }
+.arr { color: var(--soft); }
+@media (max-width: 560px) { .lane .lbl { width: 100%; } }
+
+/* inventory */
+.tools { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+#q { flex: 1 1 260px; min-width: 0; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; }
+#q:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--soft); border-radius: 999px; padding: 6px 12px; font: 600 13px var(--f-body); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+#count { font-size: 13px; color: var(--soft); }
+.layer { margin-top: 30px; }
+.layer > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 12px; }
+.layer > header p { color: var(--soft); font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.cmp { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; min-width: 0; }
+.cmp .nm { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.cmp .nm b { font-size: 15px; }
+.cmp .nm code { color: var(--soft); font-size: 11.5px; overflow-wrap: anywhere; }
+.cmp p { margin-top: 5px; font-size: 14px; color: var(--soft); }
+.cmp .to { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.cmp .to span { font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--raise); color: var(--soft); }
+.empty { padding: 30px; text-align: center; color: var(--soft); border: 1px dashed var(--line); border-radius: 14px; }
+
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 9px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+th { border-top: 0; font-size: 12.5px; color: var(--soft); font-weight: 600; background: var(--raise); }
+td code { white-space: nowrap; }
+.rails { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.rail { background: var(--surface); border: 1px solid var(--line); border-left: 0; border-radius: 14px; padding: 14px 16px; position: relative; overflow: hidden; }
+.rail::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--basil); }
+.rail b { display: block; } .rail p { font-size: 14px; color: var(--soft); margin-top: 3px; }
+footer { margin-top: 60px; font-size: 13px; color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4a3b"/><stop offset="1" stop-color="#0a1c16"/></linearGradient><linearGradient id="ed" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dc95"/><stop offset=".5" stop-color="#c98f35"/><stop offset="1" stop-color="#f3cf7a"/></linearGradient><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0bd"/><stop offset="1" stop-color="#22a36a"/></linearGradient><linearGradient id="br" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a8701f"/><stop offset=".35" stop-color="#f6d98c"/><stop offset=".6" stop-color="#e2ad4c"/><stop offset="1" stop-color="#9b6519"/></linearGradient></defs><rect x="1.5" y="1.5" width="61" height="61" rx="17" fill="url(#tl)" stroke="url(#ed)" stroke-width="1.6"/><path d="M32 44.5V23" stroke="#c9a25a" stroke-width="1.8" stroke-linecap="round"/><path d="M32 9.5c5.6 4.4 6.1 11.6 0 17.6-6.1-6-5.6-13.2 0-17.6z" fill="url(#lf)"/><path d="M31 36c-7-.4-12.6-4.8-14.6-11.4 7.1-.6 12.6 3.6 14.6 11.4z" fill="url(#lf)"/><path d="M33 31.5c7-.4 12.6-4.8 14.6-11.4-7.1-.6-12.6 3.6-14.6 11.4z" fill="url(#lf)"/><ellipse cx="32" cy="46.5" rx="19" ry="5.4" fill="url(#br)"/></svg>
+    <div>
+      <h1>Basil &amp; Brass Component Map</h1>
+      <p class="lede">Every part of the RSVP desk and how they connect: what the event manager sees, the API it calls, the rules that decide, the AI that reads replies, the email system, the database, and where it all runs.</p>
+    </div>
+  </header>
+  <div class="facts" aria-label="Size of the system">
+    <span class="fact"><b>40</b> interface components</span>
+    <span class="fact"><b>26</b> API endpoints</span>
+    <span class="fact"><b>10</b> database tables</span>
+    <span class="fact"><b>145</b> tests (114 run every time)</span>
+    <span class="fact"><b>31/31</b> AI reply-reading eval</span>
+  </div>
+
+  <section id="overview">
+    <div class="sechead"><div><span class="kick">The system at a glance</span><h2>How the parts connect</h2></div>
+      <p>Solid boxes are this codebase; dashed boxes are outside services. The brass box is where every business decision is made.</p></div>
+    <div class="diagram">
+      <svg viewBox="0 0 1000 560" role="img" aria-label="System overview: browser app calls the FastAPI backend on Vercel; the business core decides; the reply reader uses Gemini with a rules fallback; the email outbox sends and reads through Gmail with Google sign-in; data lives in Neon Postgres; ticks drive background work.">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--soft)"/></marker>
+          <marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill: var(--soft)"/></marker>
+        </defs>
+        <!-- row 1 -->
+        <g class="n"><rect x="20" y="30" width="250" height="112" rx="14"/><text class="t" x="38" y="62">Event manager's browser</text><text class="s" x="38" y="84">React app: home, events, guests,</text><text class="s" x="38" y="101">replies, report, live pop-ups</text><text class="m" x="38" y="124">frontend/src</text></g>
+        <g class="n"><rect x="370" y="30" width="270" height="112" rx="14"/><text class="t" x="388" y="62">API on Vercel</text><text class="s" x="388" y="84">FastAPI, 26 endpoints, access</text><text class="s" x="388" y="101">check, serves the built app</text><text class="m" x="388" y="124">backend/app/main.py · api/index.py</text></g>
+        <g class="n ext data"><rect x="730" y="30" width="250" height="112" rx="14"/><text class="t" x="748" y="62">Neon PostgreSQL</text><text class="s" x="748" y="84">10 tables: events, guests,</text><text class="s" x="748" y="101">emails, audit, tokens…</text><text class="m" x="748" y="124">SQLite when run locally</text></g>
+        <!-- row 2 -->
+        <g class="n ext"><rect x="20" y="214" width="250" height="122" rx="14"/><text class="t" x="38" y="246">Background ticks</text><text class="s" x="38" y="268">Open app: every 20 s</text><text class="s" x="38" y="285">GitHub Action: every 30 min</text><text class="s" x="38" y="302">Vercel cron: daily</text><text class="m" x="38" y="324">POST /api/tick</text></g>
+        <g class="n core"><rect x="370" y="214" width="270" height="122" rx="14"/><text class="t" x="388" y="246">Business core</text><text class="s" x="388" y="268">State machine, reminders, one</text><text class="s" x="388" y="285">clarification, VIP-first seating,</text><text class="s" x="388" y="302">final report, workbook checks</text><text class="m" x="388" y="324">engine · allocation · report · excel</text></g>
+        <g class="n ai"><rect x="730" y="214" width="250" height="122" rx="14"/><text class="t" x="748" y="246">Reply reader</text><text class="s" x="748" y="268">Gemini 3.5 Flash-Lite (or Claude)</text><text class="s" x="748" y="285">→ safety checks → keyword</text><text class="s" x="748" y="302">rules if the AI is unavailable</text><text class="m" x="748" y="324">backend/app/interpreter</text></g>
+        <!-- row 3 -->
+        <g class="n ext"><rect x="20" y="412" width="250" height="112" rx="14"/><text class="t" x="38" y="444">Gmail inboxes</text><text class="s" x="38" y="466">Guests and the host receive</text><text class="s" x="38" y="483">invitations; guests reply</text><text class="m" x="38" y="506">real recipients are allowlisted</text></g>
+        <g class="n"><rect x="370" y="412" width="270" height="112" rx="14"/><text class="t" x="388" y="444">Email system</text><text class="s" x="388" y="466">Outbox with retries, sending</text><text class="s" x="388" y="483">(SMTP) and reading (IMAP)</text><text class="m" x="388" y="506">email/outbox · providers · templates</text></g>
+        <g class="n ext"><rect x="730" y="412" width="250" height="112" rx="14"/><text class="t" x="748" y="444">Google sign-in</text><text class="s" x="748" y="466">"Connect Gmail": a revocable</text><text class="s" x="748" y="483">token, no password stored</text><text class="m" x="748" y="506">email/oauth.py</text></g>
+        <!-- edges -->
+        <path class="e" d="M270 86H368"/><rect class="ll" x="284" y="66" width="70" height="16" rx="4"/><text class="el" x="292" y="78">JSON /api</text>
+        <path class="e two" d="M640 86H728"/><rect class="ll" x="650" y="66" width="70" height="16" rx="4"/><text class="el" x="656" y="78">read · write</text>
+        <path class="e" d="M505 142V212"/><text class="el" x="512" y="182">calls the rules</text>
+        <path class="e" d="M270 275H368"/><rect class="ll" x="284" y="255" width="70" height="16" rx="4"/><text class="el" x="291" y="267">one round</text>
+        <path class="e two" d="M640 275H728"/><rect class="ll" x="650" y="255" width="70" height="16" rx="4"/><text class="el" x="654" y="267">reply → reading</text>
+        <path class="e" d="M505 336V410"/><text class="el" x="512" y="377">queue an email</text>
+        <path class="e two" d="M370 468H272"/><rect class="ll" x="282" y="448" width="78" height="16" rx="4"/><text class="el" x="286" y="460">send · read replies</text>
+        <path class="e" d="M640 468H728"/><rect class="ll" x="650" y="448" width="70" height="16" rx="4"/><text class="el" x="656" y="460">access token</text>
+      </svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>Decides (business rules)</span><span><i style="background:var(--info-soft);border-color:var(--info)"></i>Reads (AI)</span><span><i style="background:var(--basil-soft);border-color:var(--basil)"></i>Stores</span><span><i style="background:var(--surface);border-color:var(--soft);border-style:dashed"></i>Outside service</span></div>
+  </section>
+
+  <section id="journey">
+    <div class="sechead"><div><span class="kick">One reply, end to end</span><h2>The reply journey</h2></div>
+      <p>What happens between a guest pressing Reply and the host getting a headcount. The AI only reads; code makes every decision.</p></div>
+    <ol class="journey">
+      <li><b>Invite</b><span>Upload is checked row by row, then one invitation per guest is queued.</span><code>excel → engine.start_event</code></li>
+      <li><b>Send</b><span>The outbox sends through Gmail with retries; a crash never sends twice.</span><code>outbox.dispatch_due</code></li>
+      <li><b>Collect</b><span>Each tick searches the inbox for mail tagged with an event code; nothing else is opened.</span><code>providers.fetch_unseen</code></li>
+      <li><b>Match</b><span>Thread headers first, then event code + sender, then sender alone.</span><code>engine._match</code></li>
+      <li><b>Read</b><span>Quoted history is stripped; Gemini returns a structured reading.</span><code>interpreter.interpret</code></li>
+      <li><b>Check</b><span>Confidence, party-size and contradiction guards; unclear means ask once.</span><code>interpreter.validate</code></li>
+      <li><b>Decide</b><span>Status changes, plus-ones, dietary needs, the one clarification email.</span><code>engine.apply_reply</code></li>
+      <li><b>Close</b><span>At the deadline: VIPs first, then reply order; waitlist, escalations, report.</span><code>engine.finalize_event</code></li>
+    </ol>
+  </section>
+
+  <section id="states">
+    <div class="sechead"><div><span class="kick">The guest's journey</span><h2>Guest states</h2></div>
+      <p>Every change goes through one transition table, and anything not listed there is refused.</p></div>
+    <div class="states">
+      <div class="lane"><span class="lbl">Before replying</span><span class="st mut">Not invited yet</span><span class="arr">→</span><span class="st mut">Waiting for reply</span><span class="arr">→ up to 2 reminders</span></div>
+      <div class="lane"><span class="lbl">After a reply</span><span class="st ok">Coming</span><span class="st mut">Not coming</span><span class="st warn">Asked to clarify</span><span class="arr">→ still unclear →</span><span class="st mut">Counted as not coming</span></div>
+      <div class="lane"><span class="lbl">At the deadline</span><span class="st ok">Seat confirmed</span><span class="st warn">Waitlisted</span><span class="st bad">Never replied</span><span class="arr">(a silent VIP is escalated to the host)</span></div>
+      <div class="lane"><span class="lbl">Event</span><span class="st mut">Not started</span><span class="arr">→</span><span class="st ac">Collecting replies</span><span class="arr">→</span><span class="st warn">Closing</span><span class="arr">→</span><span class="st ok">Closed</span></div>
+    </div>
+  </section>
+
+  <section id="inventory">
+    <div class="sechead"><div><span class="kick">Inventory</span><h2>Every component</h2></div>
+      <p>Search by name, file or job, or pick a layer.</p></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search, e.g. reminder, Gmail, waitlist" aria-label="Search components">
+      <div class="chips" id="chips" role="group" aria-label="Filter by layer"></div>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <div id="layers"></div>
+  </section>
+
+  <section id="data">
+    <div class="sechead"><div><span class="kick">Storage</span><h2>Database tables</h2></div><p>Defined in <code>backend/app/models.py</code>. The database doubles as the email queue, so no extra queue service is needed.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Table</th><th>Holds</th><th>Written by</th></tr></thead>
+      <tbody>
+        <tr><td><code>events</code></td><td>Name, capacity, reminder gap, RSVP window, status, close time</td><td>engine</td></tr>
+        <tr><td><code>guests</code></td><td>Status, party size, dietary needs, VIP flag, reminders sent, do-not-contact</td><td>engine, host answers</td></tr>
+        <tr><td><code>outbound_emails</code></td><td>The outbox: one row per email with a unique key, status, retries</td><td>engine → outbox</td></tr>
+        <tr><td><code>inbound_emails</code></td><td>Replies read from the inbox: text, AI reading, decision, match status</td><td>engine.handle_inbound</td></tr>
+        <tr><td><code>vip_escalations</code></td><td>VIPs who never replied, flagged once per event</td><td>engine.finalize_event</td></tr>
+        <tr><td><code>event_reports</code></td><td>The final headcount report, exactly as emailed</td><td>report.build_report</td></tr>
+        <tr><td><code>upload_attempts</code></td><td>Every workbook upload and whether it passed</td><td>main (uploads)</td></tr>
+        <tr><td><code>audit_logs</code></td><td>Who changed what and why (system, AI, host, scheduler)</td><td>everywhere</td></tr>
+        <tr><td><code>oauth_tokens</code></td><td>The connected Gmail account's refresh token</td><td>email/oauth</td></tr>
+        <tr><td><code>worker_heartbeat</code></td><td>Last background round and last inbox check</td><td>worker</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="rails">
+    <div class="sechead"><div><span class="kick">Guarantees</span><h2>Safety rails</h2></div><p>The rules the system cannot break, and where each is enforced.</p></div>
+    <div class="rails">
+      <div class="rail"><b>Never over capacity</b><p>Seats are given in one pass with a hard check; parties are never split. <code>allocation.allocate</code></p></div>
+      <div class="rail"><b>No email twice</b><p>Unique key per email; a send interrupted by a crash is marked unknown, not retried blindly. <code>outbox</code></p></div>
+      <div class="rail"><b>Real email only where allowed</b><p>Live mode needs two switches; sample domains are always blocked; recipients are allowlisted. <code>providers.blocked_reason</code></p></div>
+      <div class="rail"><b>Inbox privacy</b><p>Only mail tagged with an existing event code is downloaded; nothing else is read or marked read. <code>fetch_unseen</code></p></div>
+      <div class="rail"><b>AI reads, code decides</b><p>The reading is validated and applied by rules; unclear replies get one clarification. <code>validate · apply_reply</code></p></div>
+      <div class="rail"><b>Opt-outs respected</b><p>"Don't email me" blocks every later email, even ones already queued. <code>dispatch_due</code></p></div>
+      <div class="rail"><b>Caterer never contacted</b><p>The headcount goes to the host only; a copy-ready note lets the host forward it. <code>finalize_event · CatererNote</code></p></div>
+      <div class="rail"><b>Every change audited</b><p>State changes, AI readings and host corrections are logged with a reason. <code>audit</code></p></div>
+    </div>
+  </section>
+
+  <footer>Mapped from the code as of 1 December 2026 (commit history in the private repository). Tests: <code>backend/tests</code>.</footer>
+</div>
+
+<script>
+const L = [
+  { id: 'ui', name: 'Interface', note: 'React + TypeScript + Tailwind, in frontend/src', items: [
+    ['Shell', 'App.tsx', 'App frame: sidebar, routes, background animation, phone menu.', ['Sidebar', 'Toaster', 'Tour']],
+    ['Sidebar', 'App.tsx', 'Logo, New event, Home, every event with its sections, theme and tour buttons.', ['SeatLine', 'MailAccount']],
+    ['SeatLine', 'App.tsx', 'Seat bar and countdown under each started event.', ['/api/events']],
+    ['MailAccount', 'App.tsx', 'Connect or disconnect Gmail; shows the sending address and recipient lock.', ['/api/oauth/google/*']],
+    ['useLiveFeed', 'App.tsx', 'Polls new activity and turns replies, closes and failures into pop-ups.', ['/api/activity', 'toast']],
+    ['useServerTick', 'App.tsx', 'Nudges background work every 20 s while the app is open (serverless hosting).', ['/api/tick']],
+    ['TokenGate', 'App.tsx', 'Asks for the access code when a deployment is protected.', ['APP_ACCESS_TOKEN']],
+    ['Tour', 'tour.tsx', 'Three spotlight tips on first visit; replayable.', ['localStorage']],
+    ['Home', 'pages/Home.tsx', 'Greeting hero, Needs you, number tiles, event cards, latest activity.', ['EventCard', '/api/dashboard']],
+    ['EventCard', 'pages/Home.tsx', 'One event: status, seats bar, coming / not coming / waiting.', []],
+    ['FirstRun', 'pages/Home.tsx', 'Three-step explainer when there are no events yet.', []],
+    ['NewEvent', 'pages/NewEvent.tsx', 'Upload → check every row → create. Shows exact errors or a preview.', ['/api/uploads/validate', '/api/events']],
+    ['EventPage', 'pages/event/EventPage.tsx', 'Loads the event and guests; routes the six tabs; opens the guest panel and review queue.', ['Header', 'Overview']],
+    ['Header', 'pages/event/EventPage.tsx', 'Event hero, progress steps, Close RSVP with a confirm dialog.', ['Confirm', '/close']],
+    ['Overview', 'pages/event/EventPage.tsx', 'Review banner, clickable alerts, stat tiles, latest replies, VIPs, dietary so far.', ['ReviewBanner', 'ReplyCard']],
+    ['Ready', 'pages/event/EventPage.tsx', 'Draft events: what happens when you start, and the Send invitations button.', ['/start']],
+    ['Guests', 'pages/event/tabs.tsx', 'Filter chips, search, guest table; a row opens the guest panel.', ['GuestDrawer']],
+    ['Replies', 'pages/event/tabs.tsx', 'All replies with their readings; Please check filter; Fix button.', ['ReplyCard']],
+    ['Emails', 'pages/event/tabs.tsx', 'Every email sent, by kind; read one in a panel; resend failures.', ['/api/emails/{id}/resend']],
+    ['Report', 'pages/event/tabs.tsx', 'Final headcount, dietary, VIP alerts, waitlist, downloads.', ['CatererNote', '/report']],
+    ['CatererNote', 'pages/event/tabs.tsx', 'Copy-ready summary for the caterer; the app never emails them.', ['clipboard']],
+    ['Activity', 'pages/event/tabs.tsx', 'Audit log in plain words.', ['/audit']],
+    ['GuestDrawer', 'pages/event/shared.tsx', 'Guest panel: status, facts, messages, previous / next with arrow keys.', ['AnswerForm', 'EmailFix']],
+    ['AnswerForm', 'pages/event/shared.tsx', 'Change answer: coming, extra guests, dietary; Undo pop-up after saving.', ['/answer', '/answer/undo']],
+    ['EmailFix', 'pages/event/shared.tsx', 'Correct an address; a bounced invitation is sent again.', ['/guests/{g}/email']],
+    ['ReviewQueue', 'pages/event/shared.tsx', 'Walks through uncertain replies one by one, pre-filled from the reading.', ['toReview', 'AnswerForm']],
+    ['ReplyCard', 'pages/event/shared.tsx', 'One reply with "Understood as" chips and Please check.', ['Understood']],
+    ['TryReply', 'pages/event/shared.tsx', 'Test mode: send a pretend guest reply through the real pipeline.', ['/simulate-reply']],
+    ['Primitives', 'ui.tsx', 'Status, Tag, Icon, Card, Stat, Progress, Avatar, Notice, Empty, Drawer, Confirm, Logo, Toaster.', []],
+    ['Hooks', 'ui.tsx', 'usePoll (fetch + refresh), useNow, useTheme (light / dark), time helpers.', []],
+  ]},
+  { id: 'api', name: 'API', note: 'FastAPI routes in backend/app/main.py', items: [
+    ['Events', 'main.py', 'Validate upload, create, list, get, start, close.', ['/api/uploads/validate', '/api/events', '/start', '/close']],
+    ['Guests', 'main.py', 'Guest list; set or undo an answer; change an email address.', ['/guests', '/answer', '/answer/undo', '/email']],
+    ['Messages', 'main.py', 'Emails sent and replies for an event; resend; unmatched inbox mail.', ['/emails', '/resend', '/inbound/unmatched']],
+    ['Reports', 'main.py', 'Final report as JSON, text and CSV; audit log.', ['/report', '/report.txt', '/report.csv', '/audit']],
+    ['Live & dashboard', 'main.py', 'Dashboard totals and recent activity; the live pop-up feed.', ['/api/dashboard', '/api/activity']],
+    ['Background', 'main.py', 'One throttled round of background work for serverless hosting.', ['/api/tick', 'CRON_SECRET']],
+    ['Gmail sign-in', 'main.py', 'Start Google sign-in, handle the return, disconnect.', ['/api/oauth/google/*']],
+    ['Test mode', 'main.py', 'Simulate a guest reply (disabled when live email is on).', ['/simulate-reply']],
+    ['Health', 'main.py', 'Email mode, reader in use, connected account, scheduler status.', ['/api/health']],
+    ['Access check', 'main.py', 'Optional bearer access code on every /api call.', ['APP_ACCESS_TOKEN']],
+  ]},
+  { id: 'core', name: 'Business core', note: 'backend/app: where decisions are made', items: [
+    ['engine', 'engine.py', 'Transition table, start, reminders, matching, apply reply, finalise (one transaction).', ['allocation', 'outbox', 'interpreter']],
+    ['allocation', 'allocation.py', 'Pure seat allocation: VIPs first, then reply order; never splits a party.', []],
+    ['report', 'report.py', 'Builds the final headcount from saved rows: lines, totals, dietary, escalations.', []],
+    ['excel', 'excel.py', 'Reads the workbook; every error with its sheet, row and column.', ['openpyxl', 'email-validator']],
+    ['audit', 'audit.py', 'One call that writes an audit row.', ['audit_logs']],
+    ['config', 'config.py', 'Every setting from environment variables; checks live email is fully set up.', ['.env']],
+    ['db', 'db.py', 'Database engine (SQLite or PostgreSQL), sessions, UTC clock.', ['SQLAlchemy']],
+    ['models', 'models.py', 'The 10 tables.', []],
+  ]},
+  { id: 'ai', name: 'Reply reading', note: 'backend/app/interpreter', items: [
+    ['interpret', 'interpreter/__init__.py', 'Strips quoted history, picks the reader, falls back to rules on any failure.', ['llm', 'rules']],
+    ['validate', 'interpreter/__init__.py', 'Confidence threshold, max extra guests, contradictions, dietary capped at party size.', []],
+    ['llm (Gemini / Claude)', 'interpreter/llm.py', 'House-rule instructions; JSON-schema answer from Gemini, or Claude structured output.', ['Gemini API', 'Anthropic API']],
+    ['rules', 'interpreter/rules.py', 'Keyword reader with Hinglish, idioms and companion counting; always available.', []],
+    ['schema', 'interpreter/schema.py', 'The reading: attendance, extra guests, dietary list, opt-out, confidence.', ['Pydantic']],
+  ]},
+  { id: 'email', name: 'Email', note: 'backend/app/email', items: [
+    ['outbox', 'email/outbox.py', 'Queue with unique keys, claims, retries with backoff, reminder and opt-out re-checks, report waits for escalations.', ['providers']],
+    ['providers', 'email/providers.py', 'Sends (SMTP) and reads (IMAP) with password or Google token; blocks sample and non-allowlisted addresses; event-only inbox search.', ['Gmail']],
+    ['oauth', 'email/oauth.py', 'Google sign-in with a signed state; stores and refreshes the token; revokes on disconnect.', ['Google OAuth']],
+    ['templates', 'email/templates.py', 'Invitation, reminder, clarification, waitlist, escalation and upload-error emails.', []],
+    ['worker', 'worker.py', 'One round: recover stuck sends → read inbox (at most once a minute) → reminders and deadlines → send → heartbeat.', ['engine', 'outbox']],
+  ]},
+  { id: 'run', name: 'Hosting & delivery', note: 'Where it runs and how it ships', items: [
+    ['Vercel function', 'api/index.py · vercel.json', 'Serves the API as a serverless function and the built app as static files.', ['Vercel']],
+    ['Neon PostgreSQL', 'Vercel marketplace', 'Production database; DATABASE_URL set by the integration.', ['Neon']],
+    ['Scheduled tick', '.github/workflows/tick.yml', 'Calls /api/tick every 30 minutes with a secret; plus a daily Vercel cron.', ['GitHub Actions']],
+    ['Private repository', 'GitHub', 'Source of truth; secrets and the local database are git-ignored.', ['git']],
+    ['Local run', 'backend + frontend', 'uvicorn on port 8040 serving the built app; SQLite; worker thread in the API.', ['.env']],
+    ['Container option', 'Dockerfile · render.yaml', 'Single always-on container with the worker inside, if not using Vercel.', ['Docker']],
+    ['Tests', 'backend/tests', 'Workflow, reliability, 110-guest simulation, reply eval, API, OAuth, workbook.', ['pytest']],
+  ]},
+];
+const layersEl = document.getElementById('layers'), chipsEl = document.getElementById('chips'), q = document.getElementById('q'), countEl = document.getElementById('count');
+let active = 'all';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function chips() {
+  chipsEl.innerHTML = [['all', 'All'], ...L.map(l => [l.id, l.name])].map(([id, n]) => `<button class="chip" data-id="${id}" aria-pressed="${active === id}">${esc(n)}</button>`).join('');
+}
+function draw() {
+  const term = q.value.trim().toLowerCase(); let shown = 0;
+  layersEl.innerHTML = L.filter(l => active === 'all' || l.id === active).map(l => {
+    const items = l.items.filter(([n, f, d, to]) => !term || [n, f, d, ...to].join(' ').toLowerCase().includes(term));
+    shown += items.length;
+    if (!items.length) return '';
+    return `<div class="layer"><header><h3>${esc(l.name)}</h3><p>${esc(l.note)} · ${items.length}</p></header><div class="grid">${items.map(([n, f, d, to]) =>
+      `<article class="cmp"><div class="nm"><b>${esc(n)}</b><code>${esc(f)}</code></div><p>${esc(d)}</p>${to.length ? `<div class="to">${to.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : ''}</article>`).join('')}</div></div>`;
+  }).join('') || `<p class="empty">Nothing matches “${esc(q.value)}”. Try a file name or a job, like “reminder”.</p>`;
+  countEl.textContent = `${shown} shown`;
+}
+chipsEl.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; active = b.dataset.id; chips(); draw(); });
+q.addEventListener('input', draw);
+chips(); draw();
+</script>

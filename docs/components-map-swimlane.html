@@ -1,0 +1,120 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Basil &amp; Brass · Components Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #222a26; --sage: #7c8c84; --soft: #5f6c66; --line: #cfd6d2; --box: #4e5a54; --cut: #b5442f; --cutline: #e9a493; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { width: 1960px; padding: 44px 48px 36px; font-family: "Inter", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1 { margin: 0; font-size: 54px; font-weight: 600; color: var(--sage); letter-spacing: -.01em; }
+.lede { margin: 22px 0 0; max-width: 1400px; font-size: 24px; line-height: 1.6; color: #3c4641; }
+.cols { display: grid; grid-template-columns: 225px repeat(5, 325px); margin-top: 54px; }
+.cols span { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 16px; letter-spacing: .55em; color: var(--sage); }
+.cols span::before, .cols span::after { content: ""; width: 70px; border-top: 2px dotted #c3cbc7; }
+.cols span:first-child::before, .cols span:first-child::after { display: none; }
+.board { position: relative; margin-top: 18px; display: grid; grid-template-columns: 225px repeat(5, 325px); grid-auto-rows: 182px; border: 1.5px solid #b9c2bd; width: 1852px; }
+.cell { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; place-items: center; position: relative; }
+.cell:nth-child(6n) { border-right: 0; }
+.lane { text-align: center; }
+.lane b { display: block; font-size: 19px; font-weight: 600; letter-spacing: .06em; color: var(--sage); }
+.lane small { display: block; margin-top: 6px; font-size: 18px; color: #2f3833; }
+.box { width: 266px; background: #fff; border: 1.6px solid var(--box); border-bottom-width: 3px; padding: 14px 14px 12px; text-align: center; position: relative; z-index: 2; }
+.box p { margin: 0; font-size: 17.5px; line-height: 1.38; color: #5d6a64; }
+.box code { display: block; margin-top: 12px; font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; font-weight: 600; color: #1f2622; white-space: nowrap; }
+svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.w { fill: none; stroke: #8f9c96; stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; }
+.bottom { display: grid; grid-template-columns: 620px 1fr 1fr; gap: 50px; margin-top: 48px; width: 1852px; }
+.cut { border: 2px solid var(--cutline); border-radius: 10px; padding: 26px 28px 24px; }
+.cut h3 { margin: 0 0 12px; font-size: 24px; font-weight: 600; color: var(--cut); }
+.cut p { margin: 0; font-size: 19.5px; line-height: 1.65; color: #3c4641; }
+.list h3 { margin: 8px 0 14px; font-size: 24px; font-weight: 600; color: var(--sage); }
+.list ul { margin: 0; padding-left: 24px; } .list li { font-size: 19.5px; line-height: 1.75; color: #2f3833; }
+footer { margin-top: 36px; width: 1852px; border-top: 1px solid #dfe4e1; padding-top: 22px; display: flex; justify-content: space-between; font-size: 19px; color: #5f6c66; }
+footer b { color: #1f2622; }
+</style></head>
+<body>
+<h1>Basil &amp; Brass · Components Map</h1>
+<p class="lede">Upload one guest list: the RSVP desk invites every guest, reads each reply in their own words, chases the quiet ones and hands the host one final headcount. Gemini reads the replies; plain code decides.</p>
+
+<div class="cols"><span></span><span>TRIGGER</span><span>INPUT</span><span>CONTEXT</span><span>PROCESSING</span><span>OUTPUT</span></div>
+<div class="board" id="board"></div>
+
+<div class="bottom">
+  <div class="cut"><h3>The Cut</h3><p>The AI never decides who gets a seat. Gemini only reads what a guest wrote; plain code applies the rules: one clarification, two reminders at most, VIPs first, never over capacity. The final headcount goes to the host, never to the caterer.</p></div>
+  <div class="list"><h3>Humans stay here</h3><ul>
+    <li>The event manager uploads the list and starts the invitations</li>
+    <li>They fix any reply flagged “Please check”, in one click</li>
+    <li>Any answer can be changed or undone by hand</li>
+    <li>The host forwards the headcount to the caterer</li></ul></div>
+  <div class="list"><h3>When something fails</h3><ul>
+    <li>Gemini down or rate-limited? Keyword rules read the reply</li>
+    <li>Gmail send fails? Retried with backoff, then flagged</li>
+    <li>Crash mid-send? Marked unknown, never sent twice</li>
+    <li>Invitation bounces? Fix the address, it goes out again</li>
+    <li>Still unclear after asking once? Counted as not coming</li></ul></div>
+</div>
+<footer><span><b>Basil &amp; Brass RSVP desk</b> · guest list → replies read → final headcount</span><span><b>Live:</b> basil-brass-rsvp-mocha.vercel.app</span></footer>
+
+<script>
+const LANES = [['EVENT MANAGER', 'Basil & Brass Events'], ['GUESTS', 'their own inboxes'], ['GMAIL', 'via Google sign-in'], ['SCHEDULER', 'ticks the clock'], ['RSVP DESK APP', 'FastAPI on Vercel'], ['GEMINI FLASH-LITE', 'reads the replies']];
+// [lane, column (0 trigger … 4 output), text, detail]
+const BOX = {
+  up:   [0, 0, 'Uploads the guest list and presses Send invitations', 'guests.xlsx · Start RSVP'],
+  fix:  [0, 3, 'Fixes any reply the AI wasn’t sure about', 'review queue · Undo'],
+  head: [0, 4, 'Gets the final headcount and dietary list', '[EV-01] Final headcount'],
+  rep:  [1, 1, 'Reply in their own words, in any language', '“haan main aaunga”'],
+  rem:  [1, 3, 'Only the silent ones get nudged, then asked once if unclear', '≤ 2 reminders · 1 ask'],
+  wait: [1, 4, 'Guests who didn’t fit are told politely', 'waitlist notice'],
+  gin:  [2, 1, 'Sends each invitation; replies land back in the inbox', 'XOAUTH2 · allowlist only'],
+  gout: [2, 4, 'Sends VIP alerts first, then the headcount', 'escalations → report'],
+  tick: [3, 2, 'Every 20 s while the app is open, every 30 min otherwise', 'POST /api/tick'],
+  a0:   [4, 0, 'Checks every row, then queues one invitation per guest', 'POST /api/events'],
+  a1:   [4, 1, 'Reads only mail tagged with an event code; matches the guest', 'thread → [EV-01] + sender'],
+  a2:   [4, 2, 'Knows each guest’s state, reminders sent, VIP flag, seats left', 'Neon Postgres · 10 tables'],
+  a3:   [4, 3, 'Checks the reading, then applies the rules in plain code', 'confidence ≥ 0.7'],
+  a4:   [4, 4, 'At the deadline seats VIPs first, then by reply time', 'never over capacity'],
+  g2:   [5, 2, 'Reads each reply: coming?, extra guests, dietary, opt-out', 'JSON schema · ~1.3 s'],
+  g3:   [5, 3, 'Says “not sure” instead of guessing', 'needs clarification'],
+};
+// wires: [from, to, from side, to side]   sides: t b l r
+const WIRES = [['up', 'a0', 'b', 't'], ['a0', 'gin', 'r', 'b', 'elbow'], ['rep', 'gin', 'b', 't'], ['gin', 'a1', 'b', 't'], ['a0', 'a1', 'r', 'l'], ['a1', 'a2', 'r', 'l'],
+  ['tick', 'a2', 'b', 't'], ['a2', 'g2', 'b', 't'], ['g2', 'g3', 'r', 'l'], ['g3', 'a3', 't', 'b'], ['a2', 'a3', 'r', 'l'], ['a3', 'a4', 'r', 'l'],
+  ['a3', 'rem', 't', 'b', 'left'], ['fix', 'a3', 'b', 't', 'detour'], ['a4', 'gout', 't', 'b'], ['gout', 'wait', 't', 'b'], ['wait', 'head', 't', 'b']];
+
+const board = document.getElementById('board'); const els = {};
+for (let r = 0; r < LANES.length; r++) for (let c = 0; c < 6; c++) {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  if (c === 0) cell.innerHTML = `<div class="lane"><b>${LANES[r][0]}</b><small>${LANES[r][1]}</small></div>`;
+  for (const [k, [lr, lc, txt, det]] of Object.entries(BOX)) if (lr === r && lc + 1 === c) {
+    const b = document.createElement('div'); b.className = 'box'; b.innerHTML = `<p>${txt}</p><code>${det}</code>`; cell.appendChild(b); els[k] = b;
+  }
+  board.appendChild(cell);
+}
+// the a0 → Gmail wire is not needed: the invitation goes through the app's outbox (a0 → a1 row) and Gmail
+WIRES.splice(1, 1);
+function draw() {
+  const B = board.getBoundingClientRect();
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('class', 'wires');
+  svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8f9c96"/></marker></defs>';
+  const pt = (el, side, off = 0) => { const r = el.getBoundingClientRect();
+    const x = { l: r.left, r: r.right, t: r.left + r.width / 2 + off, b: r.left + r.width / 2 + off }[side] - B.left;
+    const y = { t: r.top, b: r.bottom, l: r.top + r.height / 2, r: r.top + r.height / 2 }[side] - B.top; return [x, y]; };
+  for (const [a, b, sa, sb, lane] of WIRES) {
+    const off = lane === 'left' ? -70 : lane === 'right' ? 70 : 0;
+    const [x1, y1] = pt(els[a], sa, off), [x2, y2] = pt(els[b], sb, off);
+    const gap = 9, p = document.createElementNS(ns, 'path');
+    let d;
+    if (lane === 'detour') {   // around the guests' box in the same column
+      const r1 = els.rem.getBoundingClientRect(), side = r1.right - B.left + 18, cx = x1 + 70;
+      d = `M${cx} ${y1 + gap}V${r1.top - B.top - 16}H${side}V${r1.bottom - B.top + 26}H${cx}V${y2 - gap}`;
+    } else if (sa === 'b' || sa === 't') { const dy = sa === 'b' ? gap : -gap; d = `M${x1} ${y1 + dy}L${x2} ${y2 - (sb === 't' ? gap : -gap)}`; }
+    else d = `M${x1 + gap} ${y1}L${x2 - gap} ${y2}`;
+    p.setAttribute('d', d); p.setAttribute('class', 'w'); p.setAttribute('marker-end', 'url(#ah)'); svg.appendChild(p);
+  }
+  board.appendChild(svg);
+}
+document.fonts.ready.then(() => { draw(); document.body.dataset.ready = '1'; });
+</script>
+</body></html>

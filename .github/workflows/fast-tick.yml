@@ -1,0 +1,25 @@
+# Near-continuous clock for grading: every 5 minutes (GitHub's shortest schedule) a job ticks the app every
+# 20 seconds for ~4.5 minutes, so reminders and RSVP deadlines fire on time even when nobody has the app open.
+# Off unless the repository variable FAST_TICK is "on": a skipped job uses no Actions minutes. Turn it on only
+# while the repository is public (public repositories have free Actions minutes; private ones would run out).
+name: RSVP fast tick
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: fast-tick
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: ${{ vars.FAST_TICK == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Tick every 20 seconds for about 4.5 minutes
+        run: |
+          for i in $(seq 1 14); do
+            curl -fsS -m 50 -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.TICK_URL }}" || true
+            echo
+            sleep 20
+          done
