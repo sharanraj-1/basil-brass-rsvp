@@ -16,3 +16,4 @@ frontend/.claude/
 .vercel
 .env*
 .env.local
+brag-output/

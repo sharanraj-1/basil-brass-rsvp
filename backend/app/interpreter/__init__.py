@@ -22,7 +22,7 @@ class InterpretResult:
 
 
 _QUOTE_MARKERS = [
-    re.compile(r"^On .{0,200}wrote:\s*$", re.I | re.M),
+    re.compile(r"^On [^\n]{0,200}(?:\n[^\n]{0,200}){0,2}wrote:\s*$", re.I | re.M),   # Gmail wraps long sender lines
     re.compile(r"^-{2,}\s*Original Message\s*-{2,}", re.I | re.M),
     re.compile(r"^From:\s.+$", re.M),
     re.compile(r"^_{5,}", re.M),

@@ -142,3 +142,8 @@ def test_gemini_reply_is_parsed_and_validated(monkeypatch):
     with patch("httpx.post", return_value=SimpleNamespace(status_code=429, json=lambda: {}, text="quota")):
         res = interpret("Yes, I'll be there")
     assert res.interpreter.startswith("rules(fallback") and res.data.attendance == "ATTENDING"
+
+
+def test_strip_quoted_handles_gmail_wrapped_header():
+    body = "get me a seat\n\n\nOn Tue, Dec 1, 2026 at 4:42 PM Basil & Brass Events <\nrsvp@example.com> wrote:\n\n> Dear guest,\n> You're invited"
+    assert strip_quoted(body) == "get me a seat"
