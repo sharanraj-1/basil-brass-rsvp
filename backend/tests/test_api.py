@@ -157,3 +157,24 @@ def test_tick_endpoint_runs_work_and_checks_secret(session, monkeypatch):
     monkeypatch.setattr(settings, "cron_secret", "cron-key")
     assert c.post("/api/tick").status_code == 401             # protected deployment, no key
     assert c.post("/api/tick", headers={"Authorization": "Bearer cron-key"}).status_code == 200
+
+
+def test_sender_who_is_also_guest_can_reply(session, monkeypatch):
+    """The mailbox that sends is also on the guest list: copies of our own mail are ignored, real replies count."""
+    from app import engine
+    from app.db import utcnow
+    from app.email.providers import IncomingMail
+    from app.models import InboundMatch, OutboundEmail
+    monkeypatch.setattr(settings, "email_from_address", "me@realmail.in")
+    c = client()
+    wb = make_workbook(guests=[("G001", "Me", "me@realmail.in", "Yes")], event=("EV-12", "Supper", 10, "me@realmail.in", 15, 45))
+    c.post("/api/events", files={"file": ("g.xlsx", wb, XLSX)})
+    c.post("/api/events/EV-12/start", json={})
+    inv = session.query(OutboundEmail).filter_by(kind="INVITATION").one()
+    copy = engine.handle_inbound(session, IncomingMail(inv.message_id, "me@realmail.in", inv.subject, inv.body, "", utcnow()), utcnow())
+    assert copy.match_status == InboundMatch.IGNORED
+    stray = engine.handle_inbound(session, IncomingMail("<other@x>", "me@realmail.in", "hello", "note to self", "", utcnow()), utcnow())
+    assert stray.match_status == InboundMatch.IGNORED
+    reply = engine.handle_inbound(session, IncomingMail("<rep@x>", "me@realmail.in", "Re: " + inv.subject, "Yes, I'll be there", inv.message_id, utcnow()), utcnow())
+    session.commit()
+    assert reply.match_status == InboundMatch.MATCHED and "ATTENDING" in reply.decision

@@ -256,8 +256,14 @@ def handle_inbound(s: Session, mail: IncomingMail, now: datetime, source: str = 
         rec.processed_at = now
         return rec
 
+    # A copy of an email we sent (e.g. when the sending mailbox is also a guest) is never a reply.
+    if s.scalar(select(OutboundEmail.id).where(OutboundEmail.message_id == mail.message_id)):
+        rec.match_status, rec.decision, rec.processed_at = InboundMatch.IGNORED, "Copy of an email we sent", now
+        return rec
+    # Other mail from our own address counts only if it answers one of our emails (the mailbox owner replying as a guest).
     own = providers.sender_address() if settings.live_email else settings.email_from_address.lower()
-    if own and rec.from_email == own:
+    answers_us = any(s.scalar(select(OutboundEmail.id).where(OutboundEmail.message_id == mid)) for mid in MSGID.findall(mail.in_reply_to or ""))
+    if own and rec.from_email == own and not answers_us:
         rec.match_status, rec.decision, rec.processed_at = InboundMatch.IGNORED, "Our own outgoing address", now
         return rec
 
